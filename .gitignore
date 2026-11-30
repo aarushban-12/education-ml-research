@@ -22,3 +22,5 @@ performance-experiment/assistments2017/assistments2017_cleaned.parquet
 performance-experiment/junyi/junyi_raw.csv
 performance-experiment/junyi/junyi_filtered_subsample.parquet
 performance-experiment/junyi/junyi_filtered.parquet
+performance-experiment/junyi/junyi_unfiltered_subsample.parquet
+performance-experiment/junyi/junyi_unfiltered.parquet
