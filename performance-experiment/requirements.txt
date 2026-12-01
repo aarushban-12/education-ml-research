@@ -11,3 +11,12 @@ tqdm>=4.66,<5
 
 # Jupyter notebook support in VS Code
 ipykernel>=6.29
+
+# Phase 4: enrichment (IRT, folds, tests, figures) — versions tested together
+py-irt==0.1.1
+pyro-ppl==1.9.2
+torch>=2.2
+scikit-learn>=1.4
+scipy>=1.11
+matplotlib>=3.8
+pytest>=8
