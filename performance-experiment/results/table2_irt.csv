@@ -1,0 +1,5 @@
+dataset,students,irt_items_early,irt_responses_early,mean_theta_sd,quartile_cuts_theta,min_seed_r_early,min_seed_r_all,kappa_early_vs_all,mean_p_in_quartile,mean_p_in_sd_group,theta_vs_n_spearman,theta_vs_mcas_r,acc_included,acc_excluded
+a09,1865,14682,108088,0.278,"0.25, 0.61, 0.97",0.9991,0.9971,0.548,0.645,0.465,0.197,,0.616,0.627
+a17,1657,1871,143146,0.238,"-0.72, -0.32, 0.10",0.9994,0.9997,0.605,0.704,0.528,-0.213,0.724,0.393,0.327
+junyi,16805,24890,1953897,0.26,"0.52, 0.90, 1.20",0.9987,0.9989,0.559,0.642,0.469,-0.022,,0.723,0.692
+junyi_full,49176,25387,5638283,0.265,"0.44, 0.83, 1.15",0.999,0.9988,0.569,0.648,0.475,-0.021,,0.721,0.693

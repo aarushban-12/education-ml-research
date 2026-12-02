@@ -1,0 +1,49 @@
+{
+  "theta_vs_n_interactions_spearman": -0.020690336440611603,
+  "theta_vs_n_interactions_p": 4.4624208381934355e-06,
+  "kappa_quartile_vs_quartile_all": 0.5687056016485006,
+  "kappa_quartile_vs_quartile_all_weighted": 0.7250366032210834,
+  "mean_p_in_quartile": 0.6481320649358211,
+  "mean_p_in_sd_group": 0.47454385814131445,
+  "pct_early_all_same": 2.1067187245810963,
+  "theta_mean": 0.7722880033557739,
+  "theta_sd": 0.5945472207364075,
+  "quartile_cut_points_theta": [
+    0.4428503425417903,
+    0.8336564240913653,
+    1.1517213422120673
+  ],
+  "irt_early": {
+    "n_responses": 5638283,
+    "n_students": 49176,
+    "n_items": 25387,
+    "min_seed_corr": 0.9989806391048631,
+    "all_converged": true,
+    "epochs": [
+      2000,
+      2000,
+      2000
+    ]
+  },
+  "irt_all": {
+    "n_responses": 13785094,
+    "n_students": 72758,
+    "n_items": 25785,
+    "min_seed_corr": 0.9987643090400744,
+    "all_converged": true,
+    "epochs": [
+      2000,
+      2000,
+      2000
+    ]
+  },
+  "excluded_vs_included": {
+    "n_included": 49176,
+    "n_excluded": 23582,
+    "theta_all_mean_included": 0.739487612547458,
+    "theta_all_mean_excluded": 0.7286822362280797,
+    "accuracy_mean_included": 0.7209408189959778,
+    "accuracy_mean_excluded": 0.6932099772256112,
+    "mannwhitney_p_theta_all": 1.025345075566468e-24
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "mcas_sentinel_or_invalid": 333,
+  "theta_vs_n_interactions_spearman": -0.21348364421753552,
+  "theta_vs_n_interactions_p": 1.563255830227247e-18,
+  "kappa_quartile_vs_quartile_all": 0.6049083252235294,
+  "kappa_quartile_vs_quartile_all_weighted": 0.7547965444838282,
+  "mean_p_in_quartile": 0.7043489378983241,
+  "mean_p_in_sd_group": 0.5278553328472436,
+  "pct_early_all_same": 0.18105009052504525,
+  "theta_mean": -0.2984480360254512,
+  "theta_sd": 0.6471042685952503,
+  "quartile_cut_points_theta": [
+    -0.7224315991273564,
+    -0.3160972746979238,
+    0.10453777981092119
+  ],
+  "irt_early": {
+    "n_responses": 143146,
+    "n_students": 1657,
+    "n_items": 1871,
+    "min_seed_corr": 0.9993678984121638,
+    "all_converged": true,
+    "epochs": [
+      2000,
+      2000,
+      2000
+    ]
+  },
+  "irt_all": {
+    "n_responses": 351736,
+    "n_students": 1709,
+    "n_items": 2210,
+    "min_seed_corr": 0.9996669650970079,
+    "all_converged": true,
+    "epochs": [
+      2000,
+      2000,
+      2000
+    ]
+  },
+  "theta_vs_mcas_pearson": 0.7242835215966594,
+  "theta_vs_mcas_spearman": 0.7311074032537208,
+  "n_with_mcas": 1360,
+  "excluded_vs_included": {
+    "n_included": 1657,
+    "n_excluded": 52,
+    "theta_all_mean_included": -0.2698392170773925,
+    "theta_all_mean_excluded": -0.430664046216218,
+    "accuracy_mean_included": 0.39345575419816814,
+    "accuracy_mean_excluded": 0.3266030321966654,
+    "mannwhitney_p_theta_all": 0.0749224266362466
+  }
+}
