@@ -1,23 +1,23 @@
 {
-  "theta_vs_n_interactions_spearman": -0.02206522030427866,
-  "theta_vs_n_interactions_p": 0.004229196036313699,
-  "kappa_quartile_vs_quartile_all": 0.5590994728015708,
-  "kappa_quartile_vs_quartile_all_weighted": 0.717804989853901,
-  "mean_p_in_quartile": 0.6424689333708078,
-  "mean_p_in_sd_group": 0.4694140139144605,
+  "theta_vs_n_interactions_spearman": -0.022102678560312238,
+  "theta_vs_n_interactions_p": 0.004164857792908703,
+  "kappa_quartile_vs_quartile_all": 0.5593374971999143,
+  "kappa_quartile_vs_quartile_all_weighted": 0.7179001973472026,
+  "mean_p_in_quartile": 0.642462839396818,
+  "mean_p_in_sd_group": 0.4694160290724428,
   "pct_early_all_same": 1.9696518893186552,
-  "theta_mean": 0.834384194674974,
-  "theta_sd": 0.5719689782060617,
+  "theta_mean": 0.8344336024400849,
+  "theta_sd": 0.5719712487882118,
   "quartile_cut_points_theta": [
-    0.5208778328647599,
-    0.9021438493778691,
-    1.1982054198235654
+    0.5209409337765838,
+    0.902198836607423,
+    1.1982208246019348
   ],
   "irt_early": {
     "n_responses": 1953897,
     "n_students": 16805,
     "n_items": 24890,
-    "min_seed_corr": 0.9986571101248047,
+    "min_seed_corr": 0.9986568568324773,
     "all_converged": true,
     "epochs": [
       2000,
@@ -29,7 +29,7 @@
     "n_responses": 4789046,
     "n_students": 25000,
     "n_items": 25460,
-    "min_seed_corr": 0.9989031020842974,
+    "min_seed_corr": 0.998898050974859,
     "all_converged": true,
     "epochs": [
       2000,
@@ -37,13 +37,14 @@
       2000
     ]
   },
+  "pct_rows_scored": 59.5148562476843,
   "excluded_vs_included": {
     "n_included": 16805,
     "n_excluded": 8195,
-    "theta_all_mean_included": 0.7934054254957842,
-    "theta_all_mean_excluded": 0.7739454020178455,
+    "theta_all_mean_included": 0.7933544231886958,
+    "theta_all_mean_excluded": 0.7738934633555024,
     "accuracy_mean_included": 0.7225136562144571,
     "accuracy_mean_excluded": 0.6924859768763098,
-    "mannwhitney_p_theta_all": 2.7612780328489725e-15
+    "mannwhitney_p_theta_all": 2.6015853998616584e-15
   }
 }

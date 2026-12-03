@@ -47,6 +47,8 @@ def test_3_windows(data):
     assert (g.apply(lambda x: x.loc[x.in_early_window, "is_first_encounter"].sum())
             >= C.MIN_FIRST_ENCOUNTERS).all()
     assert (g["is_eval_target"].sum() >= C.MIN_EVAL_ROWS).all()
+    assert (~d["is_scored"] | (d["is_eval_target"] & d["is_original"])).all()
+    assert d["is_scored"].any()
     # early window is a prefix: no early row after an eval row
     assert (g["in_early_window"].apply(lambda x: x.is_monotonic_decreasing)).all()
 

@@ -18,6 +18,11 @@ import config as C  # noqa: E402
 R = C.RESULTS_DIR
 READY = [d for d in C.DATASETS if (C.OUT_DIR / f"{d}_students.parquet").exists()]
 
+for ds in ["a09", "a17", "junyi"]:
+    s = pd.read_parquet(f"enriched/{ds}_students.parquet")
+    rel = 1 - (s.theta_early_sd**2).mean() / s.theta_early.var()
+    print(ds, "reliability:", round(rel, 3))
+    print(s.groupby("quartile").p_in_quartile.mean().round(2).to_dict())
 
 def table1():
     parts = []

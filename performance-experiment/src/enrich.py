@@ -130,21 +130,36 @@ def enrich(ds: str):
         f"{ds}: {int((~win['eligible']).sum())} students in the filtered file fail the "
         "inclusion rule -> notebook filter and enrich.py disagree. Fix before continuing.")
     df = add_windows(df, win)
+    flt = cfg.get("irt_filter")
+    df["is_original"] = df.eval(flt).astype(bool) if flt else True
+    df["is_scored"] = df["is_eval_target"] & df["is_original"]      # Phase 5 scores only these
 
-    # 4.3 theta_early: early-window first encounters only
-    early_resp = df.loc[df["in_early_window"] & df["is_first_encounter"], ["user_id", q, "correct"]]
+    # 4.3 theta_early: early-window first encounters of real items only
+    early_resp = df.loc[df["in_early_window"] & df["is_first_encounter"] & df["is_original"],
+                        ["user_id", q, "correct"]]
+    missing = set(df["user_id"]) - set(early_resp["user_id"])
+    assert not missing, f"{ds}: {len(missing)} students have no early original-question answers"
     st_early, items_early, rep_early = fit_irt(early_resp, q, f"{ds}_early")
     items_early.to_csv(C.RESULTS_DIR / f"irt_items_{ds}.csv", index=False)
+
+    # Scaffolding sensitivity: the same fit with every row as an item (the previous version)
+    st_alt, rep_alt = None, None
+    if flt:
+        alt_resp = df.loc[df["in_early_window"] & df["is_first_encounter"], ["user_id", q, "correct"]]
+        st_alt, _, rep_alt = fit_irt(alt_resp, q, f"{ds}_early_allrows")
 
     # 4.4 theta_all: all first encounters, all cleaned students (included + excluded)
     dfa = add_order_columns(load_rows(ds, "unfiltered"), q, sk)
     win_all = early_window_lengths(dfa)
-    all_resp = dfa.loc[dfa["is_first_encounter"], ["user_id", q, "correct"]]
+    keep_a = dfa.eval(flt).astype(bool) if flt else True
+    all_resp = dfa.loc[dfa["is_first_encounter"] & keep_a, ["user_id", q, "correct"]]
     st_all, _, rep_all = fit_irt(all_resp, q, f"{ds}_all")
 
     # 4.3 done-when gate: stop before anything is written if IRT is not trustworthy
     problems = []
-    for tag, rep in (("early", rep_early), ("all", rep_all)):
+    for tag, rep in (("early", rep_early), ("all", rep_all), ("early_allrows", rep_alt)):
+        if rep is None:
+            continue
         if not rep["all_converged"]:
             problems.append(f"{tag}: IRT did not converge (raise IRT_MAX_EPOCHS or lower IRT_LR)")
         if rep["min_seed_corr"] < C.IRT_SEED_CORR_MIN:
@@ -248,6 +263,20 @@ def enrich(ds: str):
         "quartile_cut_points_theta": [float(cuts[k]) for k in (1, 2, 3)],
         "irt_early": rep_early, "irt_all": rep_all,
     })
+    if st_alt is not None:
+        st = st.merge(st_alt[["user_id", "theta"]].rename(columns={"theta": "theta_early_allrows"}),
+                      on="user_id", how="left", validate="one_to_one")
+        q_alt = quartiles(st["theta_early_allrows"])
+        sanity["scaffold_sensitivity"] = {
+            "irt_filter": flt,
+            "n_items_filtered": rep_early["n_items"], "n_items_allrows": rep_alt["n_items"],
+            "n_responses_filtered": rep_early["n_responses"], "n_responses_allrows": rep_alt["n_responses"],
+            "pearson_theta": float(pearsonr(st["theta_early"], st["theta_early_allrows"]).statistic),
+            "kappa_quartile": float(cohen_kappa_score(st["quartile"], q_alt)),
+            "kappa_quartile_weighted": float(cohen_kappa_score(st["quartile"], q_alt, weights="linear")),
+            "min_seed_corr_allrows": rep_alt["min_seed_corr"],
+        }
+    sanity["pct_rows_scored"] = float(100 * df["is_scored"].mean())
     if "MCAS" in st:
         ok = st["MCAS"].notna()
         sanity["theta_vs_mcas_pearson"] = float(pearsonr(st.loc[ok, "theta_early"], st.loc[ok, "MCAS"]).statistic)

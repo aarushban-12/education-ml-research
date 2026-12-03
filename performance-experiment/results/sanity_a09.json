@@ -1,23 +1,23 @@
 {
-  "theta_vs_n_interactions_spearman": 0.1965039786295574,
-  "theta_vs_n_interactions_p": 1.0893337381915357e-17,
+  "theta_vs_n_interactions_spearman": 0.19210483675735476,
+  "theta_vs_n_interactions_p": 5.827189925890688e-17,
   "kappa_quartile_vs_quartile_all": 0.5481678772461654,
   "kappa_quartile_vs_quartile_all_weighted": 0.7100888722913818,
-  "mean_p_in_quartile": 0.6446254351472148,
-  "mean_p_in_sd_group": 0.4653724520542834,
-  "pct_early_all_same": 1.5013404825737267,
-  "theta_mean": 0.56873574904966,
-  "theta_sd": 0.6138284380738274,
+  "mean_p_in_quartile": 0.646128492549558,
+  "mean_p_in_sd_group": 0.45664977211431523,
+  "pct_early_all_same": 2.4664879356568368,
+  "theta_mean": 0.5673802001587356,
+  "theta_sd": 0.6002548956055804,
   "quartile_cut_points_theta": [
-    0.25311122799335295,
-    0.6139343228381711,
-    0.9714266902647253
+    0.2288513913060297,
+    0.6038754169449279,
+    0.9659999891425242
   ],
   "irt_early": {
-    "n_responses": 108088,
+    "n_responses": 98107,
     "n_students": 1865,
-    "n_items": 14682,
-    "min_seed_corr": 0.9991398457477911,
+    "n_items": 13138,
+    "min_seed_corr": 0.9991377502089108,
     "all_converged": true,
     "epochs": [
       2000,
@@ -26,24 +26,36 @@
     ]
   },
   "irt_all": {
-    "n_responses": 278876,
+    "n_responses": 255535,
     "n_students": 4163,
-    "n_items": 17751,
-    "min_seed_corr": 0.9971456439208657,
+    "n_items": 15925,
+    "min_seed_corr": 0.9964064737155613,
     "all_converged": true,
     "epochs": [
-      2024,
+      2066,
       2000,
       2000
     ]
   },
+  "scaffold_sensitivity": {
+    "irt_filter": "original == 1",
+    "n_items_filtered": 13138,
+    "n_items_allrows": 14682,
+    "n_responses_filtered": 98107,
+    "n_responses_allrows": 108088,
+    "pearson_theta": 0.9862086387870925,
+    "kappa_quartile": 0.8763181056385865,
+    "kappa_quartile_weighted": 0.9236624545382632,
+    "min_seed_corr_allrows": 0.9990987683484278
+  },
+  "pct_rows_scored": 53.16269989487831,
   "excluded_vs_included": {
     "n_included": 1865,
     "n_excluded": 2298,
-    "theta_all_mean_included": 0.5437823982759915,
-    "theta_all_mean_excluded": 0.5512161595028678,
+    "theta_all_mean_included": 0.5355186656057153,
+    "theta_all_mean_excluded": 0.5557001080232143,
     "accuracy_mean_included": 0.6161469928908597,
     "accuracy_mean_excluded": 0.6272444033177499,
-    "mannwhitney_p_theta_all": 0.03223531208246593
+    "mannwhitney_p_theta_all": 0.4015053903453265
   }
 }
