@@ -35,3 +35,4 @@ performance-experiment/tests/__pycache__
 
 # Training files
 performance-experiment/results/phase5/predictions*
+performance-experiment/phase5/__pycache__
