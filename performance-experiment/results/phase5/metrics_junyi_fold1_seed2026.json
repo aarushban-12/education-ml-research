@@ -36,5 +36,57 @@
       "log_loss": 0.5323952472194687
     },
     "fit": {}
+  },
+  {
+    "dataset": "junyi",
+    "model": "dkt",
+    "fold": 1,
+    "seed": 2026,
+    "n": 624018,
+    "auc": 0.756049189588186,
+    "brier": 0.17504546535630203,
+    "accuracy": 0.7410250986349752,
+    "log_loss": 0.5251843672211641,
+    "validation": {
+      "n": 245321,
+      "auc": 0.7627532648855753,
+      "brier": 0.17225286298355372,
+      "accuracy": 0.7451461554453145,
+      "log_loss": 0.5178279524766325
+    },
+    "fit": {
+      "best_epoch": 16,
+      "best_val_loss": 0.5174625203722999,
+      "device": "cuda",
+      "n_skills": 1326,
+      "prediction_unit": "skill",
+      "architecture": "joint_interaction_lstm_all_skill_output"
+    }
+  },
+  {
+    "dataset": "junyi",
+    "model": "sakt",
+    "fold": 1,
+    "seed": 2026,
+    "n": 624018,
+    "auc": 0.7525251716769589,
+    "brier": 0.17618749832607786,
+    "accuracy": 0.7387479207330557,
+    "log_loss": 0.5278444458044996,
+    "validation": {
+      "n": 245321,
+      "auc": 0.7597754360630491,
+      "brier": 0.17316194080406078,
+      "accuracy": 0.7435034098181567,
+      "log_loss": 0.5201114121897693
+    },
+    "fit": {
+      "best_epoch": 14,
+      "best_val_loss": 0.5204783000534386,
+      "device": "cuda",
+      "n_skills": 1326,
+      "prediction_unit": "skill",
+      "architecture": "joint_interaction_causal_multihead_attention"
+    }
   }
 ]

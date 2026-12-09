@@ -36,3 +36,7 @@ performance-experiment/tests/__pycache__
 # Training files
 performance-experiment/results/phase5/predictions*
 performance-experiment/phase5/__pycache__
+
+# Debug files
+performance-experiment/a17_dkt_debug.log
+performance-experiment/junyi_dkt_debug.log
