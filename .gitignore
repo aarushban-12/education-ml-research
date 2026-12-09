@@ -32,3 +32,6 @@ performance-experiment/results/irt_items_*
 performance-experiment/enriched
 performance-experiment/src/__pycache__
 performance-experiment/tests/__pycache__
+
+# Training files
+performance-experiment/results/phase5/predictions*
