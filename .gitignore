@@ -36,7 +36,12 @@ performance-experiment/tests/__pycache__
 # Training files
 performance-experiment/results/phase5/predictions*
 performance-experiment/phase5/__pycache__
+performance-experiment/results/phase5/by_seed_archive
 
 # Debug files
 performance-experiment/a17_dkt_debug.log
 performance-experiment/junyi_dkt_debug.log
+
+# Analysis files
+performance-experiment/results/phase5_analysis/student_metrics_averaged_across_seeds.csv
+performance-experiment/results/phase5_analysis/student_metrics_by_seed.csv

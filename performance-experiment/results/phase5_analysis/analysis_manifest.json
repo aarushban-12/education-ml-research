@@ -1,0 +1,65 @@
+{
+  "datasets": [
+    "a09",
+    "a17",
+    "junyi"
+  ],
+  "models": [
+    "pfa",
+    "bkt",
+    "dkt",
+    "sakt"
+  ],
+  "prediction_files": [
+    "predictions_a09_fold0.parquet",
+    "predictions_a09_fold1.parquet",
+    "predictions_a09_fold2.parquet",
+    "predictions_a09_fold3.parquet",
+    "predictions_a09_fold4.parquet",
+    "predictions_a17_fold0.parquet",
+    "predictions_a17_fold1.parquet",
+    "predictions_a17_fold2.parquet",
+    "predictions_a17_fold3.parquet",
+    "predictions_a17_fold4.parquet",
+    "predictions_junyi_fold0.parquet",
+    "predictions_junyi_fold1.parquet",
+    "predictions_junyi_fold2.parquet",
+    "predictions_junyi_fold3.parquet",
+    "predictions_junyi_fold4.parquet"
+  ],
+  "bootstrap_repetitions": 2000,
+  "jonckheere_permutations": 1000,
+  "baseline": "Per-student early_accuracy, clipped to [0.01, 0.99]",
+  "per_student_min_scored_rows": 5,
+  "primary_regression": "logloss_skill ~ intercept + z_early + standardized log(total interactions)",
+  "robustness_checks": [
+    "brier_skill (secondary)",
+    "1% winsorized skill",
+    "log-loss difference instead of ratio",
+    "model probabilities clipped like the baseline",
+    "theta_all (circular)",
+    "theta with scaffolding (A09/A17)"
+  ],
+  "group_plot_skill": "pooled ratio-of-sums skill per group (robust to near-zero baselines)",
+  "group_plot_error_bars": "AUC: SD across seeds; skill and calibration: 95% student bootstrap CI (seed-averaged)",
+  "group_bootstrap_repetitions": 1000,
+  "primary_outcome": "logloss_skill = 1 - model mean log loss / baseline mean log loss",
+  "secondary_outcome": "brier_skill = 1 - model mean Brier / baseline mean Brier",
+  "sd_group_merges": {
+    "a09": {
+      "4": 3
+    },
+    "a17": {
+      "-4": -3
+    },
+    "junyi": {}
+  },
+  "notes": [
+    "All evaluation metrics are recomputed from saved scored-row predictions.",
+    "Student-level skill scores are computed separately for each seed, then averaged across seeds before regression.",
+    "Pooled AUC and ECE are computed from scored interactions within each ability group.",
+    "No theta, ability group, MCAS, or student metadata is passed into model predictions.",
+    "The pipeline does not retrain models or modify original prediction files.",
+    "The default SD-band merge map follows the pre-registered plan when no Phase 4 group_merges.csv is present."
+  ]
+}
