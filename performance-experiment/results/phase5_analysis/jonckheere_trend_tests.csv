@@ -1,13 +1,13 @@
 dataset,model,outcome,jonckheere_statistic,permutation_p_two_sided,n_students,n_permutations,direction
 a09,bkt,logloss_skill,651284.0,0.23076923076923078,1841,1000,increasing
 a09,dkt,logloss_skill,636938.0,0.9050949050949051,1841,1000,decreasing
-a09,pfa,logloss_skill,671835.0,0.004995004995004995,1841,1000,increasing
+a09,pfa,logloss_skill,659461.0,0.07192807192807193,1841,1000,increasing
 a09,sakt,logloss_skill,654355.0,0.15284715284715283,1841,1000,increasing
 a17,bkt,logloss_skill,545264.0,0.002997002997002997,1651,1000,increasing
 a17,dkt,logloss_skill,553311.0,0.000999000999000999,1651,1000,increasing
-a17,pfa,logloss_skill,526217.0,0.18081918081918083,1651,1000,increasing
+a17,pfa,logloss_skill,528048.0,0.12087912087912088,1651,1000,increasing
 a17,sakt,logloss_skill,541124.0,0.004995004995004995,1651,1000,increasing
 junyi,bkt,logloss_skill,49113648.0,0.000999000999000999,16805,1000,decreasing
 junyi,dkt,logloss_skill,49456589.0,0.000999000999000999,16805,1000,decreasing
-junyi,pfa,logloss_skill,49184039.0,0.000999000999000999,16805,1000,decreasing
+junyi,pfa,logloss_skill,49708811.0,0.000999000999000999,16805,1000,decreasing
 junyi,sakt,logloss_skill,50298692.0,0.000999000999000999,16805,1000,decreasing

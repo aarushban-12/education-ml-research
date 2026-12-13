@@ -13,7 +13,7 @@ robust_outlier_winsorized_1pct,pfa,3,1,2,negative
 robust_outlier_winsorized_1pct,sakt,3,2,1,positive
 robust_symmetric_clipping,bkt,3,1,0,none
 robust_symmetric_clipping,dkt,3,2,0,positive
-robust_symmetric_clipping,pfa,3,1,0,none
+robust_symmetric_clipping,pfa,3,1,1,none
 robust_symmetric_clipping,sakt,3,2,0,positive
 secondary,bkt,3,2,0,positive
 secondary,dkt,3,2,0,positive
@@ -21,7 +21,7 @@ secondary,pfa,3,2,0,positive
 secondary,sakt,3,2,0,positive
 sensitivity_theta_all_circular,bkt,3,1,0,none
 sensitivity_theta_all_circular,dkt,3,2,0,positive
-sensitivity_theta_all_circular,pfa,3,1,0,none
+sensitivity_theta_all_circular,pfa,3,1,1,none
 sensitivity_theta_all_circular,sakt,3,2,1,positive
 sensitivity_theta_with_scaffolding,bkt,2,1,0,none
 sensitivity_theta_with_scaffolding,dkt,2,2,0,positive
