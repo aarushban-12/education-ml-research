@@ -123,6 +123,8 @@ def student_scores(frame):
     out["logloss_skill_symclip"] = 1.0 - out["model_log_loss_sym"] / out["baseline_log_loss"].replace(0, np.nan)
     out["logloss_skill"] = 1.0 - out["model_log_loss"] / out["baseline_log_loss"].replace(0, np.nan)
     out["brier_skill"] = 1.0 - out["model_brier"] / out["baseline_brier"].replace(0, np.nan)
+    # Calibration-in-the-large per student: + = model over-predicts correctness.
+    out["calibration_gap"] = (out["prob_sum"] - out["target_sum"]) / out["n_scored"]
     out["log_n_interactions"] = np.log(out["n_interactions"].clip(lower=1))
     out["eligible_per_student"] = out["n_scored"] >= 5
     return out
@@ -451,8 +453,12 @@ def primary_regressions(student_avg, n_boot, seed):
                  ("robust_difference_not_ratio", "z_early", "logloss_improvement"),
                  ("robust_symmetric_clipping", "z_early", "logloss_skill_symclip"),
                  ("sensitivity_theta_all_circular", "z_theta_all", "logloss_skill")]
+        # Secondary (added before results were examined): ability-dependent calibration.
+        specs += [("calibration", "z_early", "calibration_gap"),
+                  ("calibration_theta_all", "z_theta_all", "calibration_gap")]
         if "z_theta_early_allrows" in sub:
             specs.append(("sensitivity_theta_with_scaffolding", "z_theta_early_allrows", "logloss_skill"))
+            specs.append(("calibration_theta_with_scaffolding", "z_theta_early_allrows", "calibration_gap"))
         for analysis, ability, outcome in specs:
             result = bootstrap_slope(sub, ability, outcome, n_boot, rng)
             rows.append({"dataset": ds, "model": model, "analysis": analysis,
@@ -510,12 +516,12 @@ def skill_diagnostics(student_avg):
     return pd.DataFrame(rows)
 
 
-def paired_beta_differences(student_avg, n_boot, seed):
+def paired_beta_differences(student_avg, n_boot, seed, outcome="logloss_skill"):
     rng = np.random.default_rng(seed + 1)
     rows = []
     for ds in DATASETS:
         sub = student_avg[(student_avg.dataset == ds) & student_avg.eligible_per_student]
-        wide = sub.pivot(index="user_id", columns="model", values="logloss_skill")
+        wide = sub.pivot(index="user_id", columns="model", values=outcome)
         cov = sub.drop_duplicates("user_id").set_index("user_id")[["z_early", "n_interactions"]]
         common = wide.dropna().index.intersection(cov.dropna().index)
         if len(common) < 20:
@@ -536,7 +542,7 @@ def paired_beta_differences(student_avg, n_boot, seed):
                 boots[b] = ols_beta(x[idx], a[idx], y1[idx]) - ols_beta(x[idx], a[idx], y2[idx])
             lo, hi = np.quantile(boots[np.isfinite(boots)], [0.025, 0.975])
             rows.append({
-                "dataset": ds, "outcome": "logloss_skill",
+                "dataset": ds, "outcome": outcome,
                 "model_1": m1, "model_2": m2,
                 "beta_difference_model1_minus_model2": observed,
                 "ci_low": float(lo), "ci_high": float(hi),
@@ -544,6 +550,19 @@ def paired_beta_differences(student_avg, n_boot, seed):
                 "ci_excludes_zero": bool(lo > 0 or hi < 0),
             })
     return pd.DataFrame(rows)
+
+
+def calibration_extremes(student_avg, threshold=0.10):
+    """Share of students per quartile whose predictions are off by more than
+    `threshold` on average (over- or under-predicting correctness)."""
+    d = student_avg[student_avg.eligible_per_student]
+    out = (d.assign(over=d.calibration_gap > threshold, under=d.calibration_gap < -threshold)
+           .groupby(["dataset", "model", "quartile"])[["over", "under", "calibration_gap"]]
+           .mean().reset_index()
+           .rename(columns={"over": f"share_overpredicted_gt_{threshold}",
+                            "under": f"share_underpredicted_gt_{threshold}",
+                            "calibration_gap": "mean_calibration_gap"}))
+    return out
 
 
 def jt_statistic(values, groups):
@@ -800,6 +819,7 @@ def main():
             baseline_brier=("baseline_brier", "mean"),
             logloss_improvement=("logloss_improvement", "mean"),
             logloss_skill_symclip=("logloss_skill_symclip", "mean"),
+            calibration_gap=("calibration_gap", "mean"),
             n_seeds=("seed", "nunique"),
             **{c: (c, "first") for c in OPTIONAL_THETAS if c in student_seed.columns},
         )
@@ -811,7 +831,10 @@ def main():
     regressions = add_reliability(regressions, students)
     decisions = decision_rule(regressions)
     diagnostics = skill_diagnostics(student_avg)
-    paired = paired_beta_differences(student_avg, args.bootstrap, args.seed)
+    paired = pd.concat([paired_beta_differences(student_avg, args.bootstrap, args.seed),
+                        paired_beta_differences(student_avg, args.bootstrap, args.seed,
+                                                outcome="calibration_gap")], ignore_index=True)
+    cal_extremes = calibration_extremes(student_avg)
     print("Running ordered-trend tests...")
     jt = jonckheere_permutation(student_avg, args.jt_permutations, args.seed)
 
@@ -833,6 +856,7 @@ def main():
         "primary_regressions.csv": regressions,
         "decision_rule_summary.csv": decisions,
         "skill_score_diagnostics.csv": diagnostics,
+        "calibration_extremes_by_quartile.csv": cal_extremes,
         "paired_model_slope_differences.csv": paired,
         "jonckheere_trend_tests.csv": jt,
         "training_fit_metadata.csv": fit_meta,
@@ -854,6 +878,9 @@ def main():
         "robustness_checks": ["brier_skill (secondary)", "1% winsorized skill",
                               "log-loss difference instead of ratio", "model probabilities clipped like the baseline",
                               "theta_all (circular)", "theta with scaffolding (A09/A17)"],
+        "secondary_calibration_analysis": "calibration_gap (mean predicted - actual per student) ~ z_theta + standardized log(total interactions); "
+                                          "also with theta_all and scaffolding-included theta; paired model differences; "
+                                          "added to the analysis before results were examined, not in the original plan",
         "group_plot_skill": "pooled ratio-of-sums skill per group (robust to near-zero baselines)",
         "group_plot_error_bars": "AUC: SD across seeds; skill and calibration: 95% student bootstrap CI (seed-averaged)",
         "group_bootstrap_repetitions": args.group_bootstrap,
@@ -888,6 +915,11 @@ def main():
         print(decisions[decisions.analysis.isin(["primary", "robust_difference_not_ratio",
                                                  "robust_outlier_winsorized_1pct"])]
               .to_string(index=False))
+        print("\nCalibration slope (change in predicted - actual per +1 SD of ability):")
+        print(regressions[regressions.analysis == "calibration"][
+            ["dataset", "model", "beta_theta", "ci_low", "ci_high", "n_students"]].to_string(index=False))
+        print("\nDecision rule for calibration:")
+        print(decisions[decisions.analysis.str.startswith("calibration")].to_string(index=False))
         print("\nSkill-score outliers (students with skill < -1):")
         print(diagnostics[["dataset", "model", "median", "mean", "pct_below_minus1",
                            "n_below_minus1_Q1", "n_below_minus1_Q4"]].to_string(index=False))

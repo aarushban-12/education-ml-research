@@ -40,6 +40,7 @@
     "theta_all (circular)",
     "theta with scaffolding (A09/A17)"
   ],
+  "secondary_calibration_analysis": "calibration_gap (mean predicted - actual per student) ~ z_theta + standardized log(total interactions); also with theta_all and scaffolding-included theta; paired model differences; added to the analysis before results were examined, not in the original plan",
   "group_plot_skill": "pooled ratio-of-sums skill per group (robust to near-zero baselines)",
   "group_plot_error_bars": "AUC: SD across seeds; skill and calibration: 95% student bootstrap CI (seed-averaged)",
   "group_bootstrap_repetitions": 1000,

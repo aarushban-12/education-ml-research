@@ -1,4 +1,16 @@
 analysis,model,n_datasets,datasets_positive,datasets_negative,consistent_trend
+calibration,bkt,3,0,3,negative
+calibration,dkt,3,0,3,negative
+calibration,pfa,3,0,3,negative
+calibration,sakt,3,0,2,negative
+calibration_theta_all,bkt,3,0,3,negative
+calibration_theta_all,dkt,3,0,3,negative
+calibration_theta_all,pfa,3,0,3,negative
+calibration_theta_all,sakt,3,0,3,negative
+calibration_theta_with_scaffolding,bkt,2,0,2,negative
+calibration_theta_with_scaffolding,dkt,2,0,2,negative
+calibration_theta_with_scaffolding,pfa,2,0,2,negative
+calibration_theta_with_scaffolding,sakt,2,0,0,none
 primary,bkt,3,1,0,none
 primary,dkt,3,2,0,positive
 primary,pfa,3,1,0,none
