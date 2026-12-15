@@ -6,7 +6,9 @@
   ],
   "models": [
     "pfa",
+    "pfa_ind",
     "bkt",
+    "bkt_ind",
     "dkt",
     "sakt"
   ],

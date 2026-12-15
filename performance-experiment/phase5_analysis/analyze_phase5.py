@@ -23,7 +23,9 @@ from scipy.stats import rankdata
 
 
 DATASETS = ("a09", "a17", "junyi")
-MODELS = ("pfa", "bkt", "dkt", "sakt")
+# Individualization experiment models are included when their predictions exist;
+# the audit lists them with 0 folds until they have been run.
+MODELS = ("pfa", "pfa_ind", "bkt", "bkt_ind", "dkt", "sakt")
 PRED_REQUIRED = {
     "user_id", "position", "target", "is_scored", "probability",
     "dataset", "model", "fold", "seed"
@@ -695,16 +697,17 @@ def plot_group_panels(group_seed, group_ci, outdir):
                                (group_ci.group_type == group_type)]
                       .set_index("group").reindex(order))
                 x = np.arange(len(order))
-                axes[0].errorbar(x, summary.auc_mean, yerr=summary.auc_sd.fillna(0),
+                style = "--" if model.endswith("_ind") else "-"
+                axes[0].errorbar(x, summary.auc_mean, yerr=summary.auc_sd.fillna(0), ls=style,
                                  marker="o", capsize=3, label=model.upper())
                 axes[1].errorbar(x, ci.pooled_logloss_skill,
                                  yerr=[ci.pooled_logloss_skill - ci.skill_ci_low,
                                        ci.skill_ci_high - ci.pooled_logloss_skill],
-                                 marker="o", capsize=3, label=model.upper())
+                                 marker="o", capsize=3, ls=style, label=model.upper())
                 axes[2].errorbar(x, ci.calibration_gap,
                                  yerr=[ci.calibration_gap - ci.cal_ci_low,
                                        ci.cal_ci_high - ci.calibration_gap],
-                                 marker="o", capsize=3, label=model.upper())
+                                 marker="o", capsize=3, ls=style, label=model.upper())
             axes[0].set_title("Pooled group AUC (bars: SD across seeds)")
             axes[0].set_ylabel("AUC")
             # No fixed 0-1 axis: it flattens real differences of 0.02-0.05.

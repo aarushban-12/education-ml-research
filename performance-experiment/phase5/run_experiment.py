@@ -9,17 +9,20 @@ from .metrics import calculate_metrics
 from .pfa import fit_pfa, predict_pfa
 from .bkt import fit_bkt, predict_bkt
 from .neural import fit_neural, predict_neural
+from .individualized import (early_ability, fit_pfa_ind, predict_pfa_ind, pfa_ind_ability_coef,
+                             prior_classes, fit_bkt_ind, predict_bkt_ind)
 
 
 def main():
     ap = argparse.ArgumentParser(description="Run Phase 5 models on frozen Phase 4 data")
     ap.add_argument("--dataset", required=True, choices=C.DATASETS)
     ap.add_argument("--fold", type=int, required=True, help="Held-out fold (0-4)")
-    ap.add_argument("--models", default="pfa,bkt,dkt,sakt", help="Comma-separated: pfa,bkt,dkt,sakt")
+    ap.add_argument("--models", default="pfa,bkt,dkt,sakt",
+                    help="Comma-separated: pfa,bkt,dkt,sakt,pfa_ind,bkt_ind")
     ap.add_argument("--seed", type=int, default=C.SEED)
     args = ap.parse_args()
     models = [x.strip().lower() for x in args.models.split(",") if x.strip()]
-    allowed = {"pfa", "bkt", "dkt", "sakt"}
+    allowed = {"pfa", "bkt", "dkt", "sakt", "pfa_ind", "bkt_ind"}
     if not models or set(models) - allowed: raise ValueError(f"Models must be from {sorted(allowed)}")
 
     df, students, skill_col = load_dataset(args.dataset)
@@ -32,6 +35,10 @@ def main():
     test_groups = student_groups(df, test_ids, skill_col)
     # Skill vocabulary is learned on training students only.
     mapping = skill_mapping(train_df[skill_col].astype(str))
+    # Student ability for the individualized models: each student's own
+    # early-window accuracy (shrunk to the TRAINING mean). Never theta or groups.
+    if {"pfa_ind", "bkt_ind"} & set(models):
+        ability, a_default = early_ability(df, train_ids)
 
     C.RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     all_predictions=[]; summaries=[]
@@ -47,6 +54,23 @@ def main():
             meta["validation"] = calculate_metrics(val_df.loc[val_mask, "correct"], vp[val_mask])
             base = test_df.copy(); base["probability"] = tp
             pred = base
+        elif name == "pfa_ind":
+            model = fit_pfa_ind(train_df, skill_col, ability, a_default)
+            meta["ability_coef_per_sd"] = pfa_ind_ability_coef(model)
+            vp = predict_pfa_ind(model, val_df, skill_col)
+            tp = predict_pfa_ind(model, test_df, skill_col)
+            val_mask = val_df.is_scored.to_numpy(bool)
+            meta["validation"] = calculate_metrics(val_df.loc[val_mask, "correct"], vp[val_mask])
+            pred = test_df.copy(); pred["probability"] = tp
+        elif name == "bkt_ind":
+            classes, cuts = prior_classes(ability, train_ids, a_default)
+            meta["prior_class_cuts_logit"] = [float(c) for c in cuts]
+            model = fit_bkt_ind(train_groups, skill_col, classes)
+            vr = predict_bkt_ind(model, val_groups, skill_col)
+            tr = predict_bkt_ind(model, test_groups, skill_col)
+            v = pd.DataFrame(vr, columns=["user_id", "position", "target", "is_scored", "probability"])
+            meta["validation"] = calculate_metrics(v.loc[v.is_scored, "target"], v.loc[v.is_scored, "probability"])
+            pred = pd.DataFrame(tr, columns=["user_id", "position", "target", "is_scored", "probability"])
         elif name == "bkt":
             model = fit_bkt(train_groups, skill_col)
             vr = predict_bkt(model, val_groups, skill_col)
@@ -65,7 +89,7 @@ def main():
 
         # Normalize prediction columns and reattach subgroup metadata only after
         # prediction. Theta/quartiles/MCAS are never model inputs.
-        if name == "pfa":
+        if name in ("pfa", "pfa_ind"):
             pred = pred.rename(columns={"correct": "target"})
             pred["is_scored"] = pred["is_scored"].astype(bool)
             pred = pred[["user_id", "position", "target", "is_scored", "probability"]]
