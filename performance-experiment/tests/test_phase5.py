@@ -418,3 +418,85 @@ def test_load_dataset_rejects_missing_required_columns(monkeypatch, tmp_path):
 
     with pytest.raises(ValueError, match="missing columns"):
         load_dataset("test")
+
+
+# ============================================================
+# Classical models, individualization, and the calibration metric
+# ============================================================
+import sys
+from pathlib import Path
+
+from phase5.bkt import fit_bkt
+from phase5.individualized import early_ability, prior_classes
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "phase5_analysis"))
+import analyze_phase5 as AN  # noqa: E402
+
+
+def test_bkt_recovers_known_parameters():
+    """BKT fitted on data simulated from known parameters gets them back."""
+    rng = np.random.default_rng(0)
+    true = dict(p0=0.30, learn=0.15, guess=0.20, slip=0.10)
+    rows = []
+    for u in range(600):
+        known = rng.random() < true["p0"]
+        for t in range(20):
+            p = (1 - true["slip"]) if known else true["guess"]
+            rows.append((u, "s1", int(rng.random() < p), True))
+            if not known and rng.random() < true["learn"]:
+                known = True
+    df = pd.DataFrame(rows, columns=["user_id", "skill", "correct", "is_scored"])
+    model = fit_bkt(df.groupby("user_id", sort=False), "skill")
+    p0, learn, guess, slip = model["params"]["s1"]
+    assert abs(p0 - true["p0"]) < 0.07
+    assert abs(learn - true["learn"]) < 0.05
+    assert abs(guess - true["guess"]) < 0.05
+    assert abs(slip - true["slip"]) < 0.05
+
+
+def test_calibration_gap_sign():
+    """Over-prediction gives a positive gap, under-prediction a negative one."""
+    n = 10
+    frame = pd.DataFrame({
+        "user_id": [1] * n + [2] * n,
+        "dataset": "toy", "model": "toy", "fold": 0, "seed": 0,
+        "position": list(range(n)) * 2,
+        # Student 1: model says 0.9, student gets half right  -> over-predicts.
+        # Student 2: model says 0.2, student gets all right   -> under-predicts.
+        "probability": [0.9] * n + [0.2] * n,
+        "target": [1, 0] * (n // 2) + [1] * n,
+        "early_accuracy": 0.5,
+        "theta_early": 0.0, "z_early": 0.0, "theta_all": 0.0,
+        "n_interactions": 2 * n, "quartile": 1, "sd_group": 1,
+    })
+    out = AN.student_scores(frame).set_index("user_id")
+    assert out.loc[1, "calibration_gap"] == pytest.approx(0.9 - 0.5)
+    assert out.loc[2, "calibration_gap"] == pytest.approx(0.2 - 1.0)
+
+
+def _early_frame(test_correct):
+    """Ten training students (half right) and ten test students (all right or all wrong)."""
+    rows = []
+    for u in range(10):
+        rows += [(u, c, True) for c in [1, 0] * 5]
+    for u in range(10, 20):
+        rows += [(u, test_correct, True)] * 10
+    return pd.DataFrame(rows, columns=["user_id", "correct", "in_early_window"])
+
+
+def test_individualized_ability_uses_training_students_only():
+    """Changing test students' answers must not move the training mean, the training
+    students' ability values, or the BKT-IND class cut points."""
+    train_ids = list(range(10))
+    a_hi, default_hi = early_ability(_early_frame(1), train_ids)
+    a_lo, default_lo = early_ability(_early_frame(0), train_ids)
+
+    assert default_hi == pytest.approx(default_lo)
+    for u in train_ids:
+        assert a_hi[u] == pytest.approx(a_lo[u])
+    # Test students' own values do differ (their own early answers are used).
+    assert a_hi[15] > a_lo[15]
+
+    _, cuts_hi = prior_classes(a_hi, train_ids, default_hi)
+    _, cuts_lo = prior_classes(a_lo, train_ids, default_lo)
+    assert np.allclose(cuts_hi, cuts_lo)
