@@ -1,0 +1,38 @@
+\begin{table}
+\centering
+\caption{Jonckheere--Terpstra permutation tests for an ordered trend in per-student log-loss skill across ability quartiles (1,000 permutations, two-sided). Arrow: direction of the trend; \textbf{bold}: $p < .05$. With 1,000 permutations the smallest attainable $p$ is about .001.}
+\label{tab:jt}
+\small
+\begin{tabular}{lccc}
+\hline
+Model & A09 & A17 & Junyi \\
+\hline
+PFA & $\uparrow$ .065 & $\uparrow$ .115 & \textbf{$\downarrow$ $<$.001} \\
+PFA-IND & $\uparrow$ .368 & \textbf{$\uparrow$ .009} & \textbf{$\downarrow$ $<$.001} \\
+BKT & $\uparrow$ .282 & \textbf{$\uparrow$ .003} & \textbf{$\downarrow$ $<$.001} \\
+BKT-IND & $\downarrow$ .533 & \textbf{$\uparrow$ $<$.001} & \textbf{$\downarrow$ $<$.001} \\
+DKT & $\downarrow$ .901 & \textbf{$\uparrow$ $<$.001} & \textbf{$\downarrow$ $<$.001} \\
+SAKT & $\uparrow$ .129 & \textbf{$\uparrow$ .007} & \textbf{$\downarrow$ $<$.001} \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table*}
+\centering
+\caption{Slopes on early-window $\theta$ approximately corrected for measurement error (observed slope divided by $\theta$ reliability: 0.77, 0.74, 0.77). Correction scales each slope within a dataset by the same factor, so signs and model rankings are unchanged.}
+\label{tab:disatt}
+\small
+\begin{tabular}{l|ccc|ccc}
+\hline
+ & \multicolumn{3}{c|}{Log-loss skill} & \multicolumn{3}{c}{Calibration gap} \\
+Model & A09 & A17 & Junyi & A09 & A17 & Junyi \\
+\hline
+PFA & +1.615 & $-$0.002 & $-$0.069 & $-$0.094 & $-$0.110 & $-$0.081 \\
+PFA-IND & +0.509 & +0.046 & $-$0.037 & +0.006 & $-$0.028 & $-$0.017 \\
+BKT & +1.256 & +0.034 & $-$0.043 & $-$0.089 & $-$0.086 & $-$0.074 \\
+BKT-IND & +1.012 & +0.034 & $-$0.019 & $-$0.047 & $-$0.060 & $-$0.042 \\
+DKT & +0.689 & +0.060 & $-$0.026 & $-$0.033 & $-$0.022 & $-$0.020 \\
+SAKT & +0.350 & +0.062 & $-$0.031 & $-$0.002 & $-$0.008 & $-$0.004 \\
+\hline
+\end{tabular}
+\end{table*}
