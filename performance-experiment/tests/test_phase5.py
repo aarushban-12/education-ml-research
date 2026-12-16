@@ -1,4 +1,3 @@
-
 import numpy as np
 import pandas as pd
 import pytest
@@ -500,3 +499,17 @@ def test_individualized_ability_uses_training_students_only():
     _, cuts_hi = prior_classes(a_hi, train_ids, default_hi)
     _, cuts_lo = prior_classes(a_lo, train_ids, default_lo)
     assert np.allclose(cuts_hi, cuts_lo)
+
+
+def test_bkt_predictions_stay_valid_on_long_sequences():
+    """Parameters that let rounding drift push knowledge past 1 (found in A09) must
+    still give probabilities in [0, 1] over a very long sequence."""
+    from phase5.bkt import predict_bkt
+    rng = np.random.default_rng(0)
+    n = 3000
+    df = pd.DataFrame({"user_id": 1, "skill": "s", "position": range(n),
+                       "correct": rng.integers(0, 2, n), "is_scored": True})
+    model = {"params": {"s": np.array([0.001, 0.001, 0.1418124499399516, 0.1418124499399516])},
+             "pooled": np.array([0.2, 0.1, 0.2, 0.1])}
+    p = np.array([r[-1] for r in predict_bkt(model, df.groupby("user_id"), "skill")])
+    assert np.all((p >= 0) & (p <= 1))

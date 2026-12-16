@@ -46,3 +46,5 @@ performance-experiment/junyi_dkt_debug.log
 performance-experiment/results/phase5_analysis/student_metrics_averaged_across_seeds.csv
 performance-experiment/results/phase5_analysis/student_metrics_by_seed.csv
 performance-experiment/phase5_analysis/__pycache__
+performance-experiment/results/**/predictions/
+performance-experiment/results/phase5/backup_before_bkt_swap/*.parquet

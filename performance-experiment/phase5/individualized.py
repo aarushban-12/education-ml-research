@@ -28,7 +28,7 @@ from scipy.optimize import minimize
 from sklearn.linear_model import LogisticRegression
 
 from . import pfa as PFA
-from .bkt import EPS, _clip_params
+from .bkt import EPS, _clip_params, BOUNDS, multi_start, pack, _nll_core
 
 ALPHA = 10.0          # pseudo-responses for shrinkage
 N_CLASSES = 3         # BKT prior classes (low / middle / high early accuracy)
@@ -113,40 +113,41 @@ def _unpack(x):
     return x[:N_CLASSES], x[N_CLASSES], x[N_CLASSES + 1], x[N_CLASSES + 2]
 
 
-def _skill_nll_ind(x, sequences):
+def _skill_nll_ind_packed(x, y, scored, off, cls):
     priors, learn, guess, slip = _unpack(x)
-    total = 0.0
-    for c, y, scored in sequences:
-        mastery = priors[c]
-        for obs, use in zip(y, scored):
-            p_correct = mastery * (1 - slip) + (1 - mastery) * guess
-            if use:
-                total -= np.log(max(p_correct if obs == 1 else 1 - p_correct, EPS))
-            if obs == 1:
-                mastery = mastery * (1 - slip) / max(p_correct, EPS)
-            else:
-                mastery = mastery * slip / max(1 - p_correct, EPS)
-            mastery = mastery + (1 - mastery) * learn
-    return total
+    return _nll_core(np.asarray(priors, dtype=np.float64), cls, learn, guess, slip, y, scored, off)
 
 
-def fit_bkt_ind(train_groups, skill_col, classes, default_class=1):
+def _skill_nll_ind(x, sequences):
+    """Original interface (list of (class, y, scored) sequences)."""
+    y, m, off = pack(sequences)
+    cls = np.array([c for c, _, _ in sequences], dtype=np.int64)
+    return _skill_nll_ind_packed(x, y, m, off, cls)
+
+
+def fit_bkt_ind(train_groups, skill_col, classes, default_class=1, n_restarts=0, bounds="wide", seed=0):
     by_skill = {}
     for sid, g in train_groups:
         c = classes.get(sid, default_class)
         for skill, sg in g.groupby(skill_col, sort=False):
             by_skill.setdefault(str(skill), []).append(
                 (c, sg.correct.astype(int).to_numpy(), sg.is_scored.astype(bool).to_numpy()))
-    params = {}
+    params, diag = {}, {}
     x0 = np.array([0.1, 0.2, 0.35, 0.1, 0.2, 0.1])   # low/mid/high prior, learn, guess, slip
+    b = [BOUNDS[bounds][0]] * N_CLASSES + BOUNDS[bounds][1:]
+    rng = np.random.default_rng(seed)
     for skill, seqs in by_skill.items():
         if not any(m.any() for _, _, m in seqs):
             continue
-        res = minimize(_skill_nll_ind, x0=x0, args=(seqs,), method="L-BFGS-B",
-                       bounds=[(0.001, .999)] * (N_CLASSES + 3))
-        params[skill] = _clip_params(res.x)
+        y, m, off = pack(seqs)
+        cls = np.array([c for c, _, _ in seqs], dtype=np.int64)
+        params[skill], d = multi_start(_skill_nll_ind_packed, x0, (y, m, off, cls), b, n_restarts, rng,
+                                       n_priors=N_CLASSES)
+        d["n_scored"] = int(sum(m.sum() for _, _, m in seqs))
+        diag[skill] = d
     pooled = np.mean(np.vstack(list(params.values())), axis=0) if params else x0
-    return {"params": params, "pooled": pooled, "classes": classes, "default_class": default_class}
+    return {"params": params, "pooled": pooled, "classes": classes, "default_class": default_class,
+            "diag": diag}
 
 
 def predict_bkt_ind(model, groups, skill_col):
@@ -164,5 +165,6 @@ def predict_bkt_ind(model, groups, skill_col):
                 L = L * (1 - slip) / max(p, EPS)
             else:
                 L = L * slip / max(1 - p, EPS)
+            L = min(max(L, 0.0), 1.0)      # guard against rounding drift (see bkt._nll_core)
             mastery[skill] = L + (1 - L) * learn
     return rows

@@ -1,0 +1,7 @@
+dataset,model,n_skills,pct_restart_improved,pct_guess_gt_0.3,pct_slip_gt_0.3,pct_degenerate
+a09,bkt,139.8,10.7,43.8,30.0,15.3
+a09,bkt_ind,139.8,8.9,41.2,29.0,11.3
+a17,bkt,92.6,42.3,59.6,71.5,56.8
+a17,bkt_ind,92.6,38.7,54.4,70.8,50.3
+junyi,bkt,1326.0,9.1,67.9,15.9,3.4
+junyi,bkt_ind,1326.0,4.4,69.8,15.1,2.0

@@ -7,10 +7,19 @@ from . import config as C
 from .data import load_dataset, split_students, student_groups, skill_mapping
 from .metrics import calculate_metrics
 from .pfa import fit_pfa, predict_pfa
-from .bkt import fit_bkt, predict_bkt
+from .bkt import fit_bkt, predict_bkt, bkt_params_frame
 from .neural import fit_neural, predict_neural
 from .individualized import (early_ability, fit_pfa_ind, predict_pfa_ind, pfa_ind_ability_coef,
                              prior_classes, fit_bkt_ind, predict_bkt_ind)
+
+
+def save_params(model, out_dir, name, args, prior_names):
+    """Save fitted BKT parameters and fit diagnostics, one row per skill."""
+    d = out_dir / "bkt_params"
+    d.mkdir(parents=True, exist_ok=True)
+    f = d / f"{name}_{args.dataset}_fold{args.fold}.csv"
+    bkt_params_frame(model, prior_names).to_csv(f, index=False)
+    print(f"  saved parameters: {f}")
 
 
 def main():
@@ -20,7 +29,15 @@ def main():
     ap.add_argument("--models", default="pfa,bkt,dkt,sakt",
                     help="Comma-separated: pfa,bkt,dkt,sakt,pfa_ind,bkt_ind")
     ap.add_argument("--seed", type=int, default=C.SEED)
+    ap.add_argument("--bkt-restarts", type=int, default=0,
+                    help="Extra random starts for BKT/BKT-IND (0 = original single start)")
+    ap.add_argument("--bkt-bounds", choices=["wide", "tight"], default="wide",
+                    help="wide = original 0.001-0.999; tight = guess<=0.3, slip<=0.1")
+    ap.add_argument("--out-dir", type=Path, default=None,
+                    help="Write results here instead of the main results folder")
     args = ap.parse_args()
+    out_dir = args.out_dir or C.RESULTS_DIR
+    bkt_kw = dict(n_restarts=args.bkt_restarts, bounds=args.bkt_bounds, seed=args.seed)
     models = [x.strip().lower() for x in args.models.split(",") if x.strip()]
     allowed = {"pfa", "bkt", "dkt", "sakt", "pfa_ind", "bkt_ind"}
     if not models or set(models) - allowed: raise ValueError(f"Models must be from {sorted(allowed)}")
@@ -40,7 +57,7 @@ def main():
     if {"pfa_ind", "bkt_ind"} & set(models):
         ability, a_default = early_ability(df, train_ids)
 
-    C.RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
     all_predictions=[]; summaries=[]
     for name in models:
         print(f"\n=== {args.dataset} | fold {args.fold} | {name.upper()} ===")
@@ -65,14 +82,16 @@ def main():
         elif name == "bkt_ind":
             classes, cuts = prior_classes(ability, train_ids, a_default)
             meta["prior_class_cuts_logit"] = [float(c) for c in cuts]
-            model = fit_bkt_ind(train_groups, skill_col, classes)
+            model = fit_bkt_ind(train_groups, skill_col, classes, **bkt_kw)
+            save_params(model, out_dir, name, args, ("p0_low", "p0_mid", "p0_high"))
             vr = predict_bkt_ind(model, val_groups, skill_col)
             tr = predict_bkt_ind(model, test_groups, skill_col)
             v = pd.DataFrame(vr, columns=["user_id", "position", "target", "is_scored", "probability"])
             meta["validation"] = calculate_metrics(v.loc[v.is_scored, "target"], v.loc[v.is_scored, "probability"])
             pred = pd.DataFrame(tr, columns=["user_id", "position", "target", "is_scored", "probability"])
         elif name == "bkt":
-            model = fit_bkt(train_groups, skill_col)
+            model = fit_bkt(train_groups, skill_col, **bkt_kw)
+            save_params(model, out_dir, name, args, ("p0",))
             vr = predict_bkt(model, val_groups, skill_col)
             tr = predict_bkt(model, test_groups, skill_col)
             v = pd.DataFrame(vr, columns=["user_id", "position", "target", "is_scored", "probability"])
@@ -109,7 +128,7 @@ def main():
     # Save predictions and metrics into shared files for each
     # dataset/fold/seed combination, regardless of model.
 
-    pdir = C.RESULTS_DIR / "predictions"
+    pdir = out_dir / "predictions"
     pdir.mkdir(parents=True, exist_ok=True)
 
     predictions_path = (
@@ -117,7 +136,7 @@ def main():
     )
 
     metrics_path = (
-        C.RESULTS_DIR / f"metrics_{args.dataset}_fold{args.fold}_seed{args.seed}.json"
+        out_dir / f"metrics_{args.dataset}_fold{args.fold}_seed{args.seed}.json"
     )
 
     # ----------------------------------------
