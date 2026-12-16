@@ -1,6 +1,6 @@
 """Writes results/paper/table_primary.tex: discrimination slopes under three skill definitions.
 
-Run from performance-experiment/:  python paper_scripts/make_table_primary.py
+Run from performance-experiment/:  python make_table_primary.py
 Bold = 95% bootstrap CI excludes zero.
 """
 from pathlib import Path
@@ -24,8 +24,8 @@ def cell(r):
 lines = [
     "\\begin{table*}",
     "\\centering",
-    "\\caption{Slope of per-student log-loss skill on standardized early-window ability, under three definitions of skill "
-    "(A09 / A17 / Junyi). Positive = the model improves more on the baseline for higher-ability students. "
+    "\\caption{Slope of per-student log-loss skill on standardized early-window ability, under three definitions of skill. "
+    "Positive = the model improves more on the baseline for higher-ability students. "
     "\\textbf{Bold}: 95\\% bootstrap CI excludes zero. Winsorized: skill capped at the 1st and 99th percentiles. "
     "Difference: baseline minus model log loss, instead of their ratio.}",
     "\\label{tab:primary}",
