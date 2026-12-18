@@ -1,7 +1,7 @@
 """Paper figures: AUC (top row) and calibration gap (bottom row) by ability group.
 
-Run from performance-experiment/ (script lives in paper_scripts/):
-    python paper_scripts/make_fig_calibration.py
+Run from performance-experiment/:
+    python make_fig_calibration.py
 Reads  results/phase5_analysis/ability_group_metrics_summary.csv   (AUC, SD across seeds)
        results/phase5_analysis/ability_group_bootstrap_ci.csv      (calibration gap + 95% CI)
        results/group_merges.csv                                    (merged outer SD bands)
@@ -38,9 +38,9 @@ SD_EDGES = {-4: (None, -1.5), -3: (-1.5, -1.0), -2: (-1.0, -0.5), -1: (-0.5, 0.0
             1: (0.0, 0.5), 2: (0.5, 1.0), 3: (1.0, 1.5), 4: (1.5, None)}
 
 plt.rcParams.update({
-    "font.family": "serif", "font.size": 8, "axes.titlesize": 8.5,
-    "axes.labelsize": 8, "xtick.labelsize": 7, "ytick.labelsize": 7.5,
-    "legend.fontsize": 7.5, "axes.spines.top": False, "axes.spines.right": False,
+    "font.family": "serif", "font.size": 9, "axes.titlesize": 9.5,
+    "axes.labelsize": 9, "xtick.labelsize": 8, "ytick.labelsize": 8.5,
+    "legend.fontsize": 8.5, "axes.spines.top": False, "axes.spines.right": False,
     "axes.edgecolor": "#666666", "xtick.color": "#444444", "ytick.color": "#444444",
     "pdf.fonttype": 42,
 })
@@ -68,7 +68,7 @@ def draw(group_type, fname):
     merges = pd.read_csv(RES / "group_merges.csv")
     auc, cal = auc[auc.group_type == group_type], cal[cal.group_type == group_type]
 
-    fig, axes = plt.subplots(2, 3, figsize=(7.0, 4.6 if group_type == "quartile" else 5.0),
+    fig, axes = plt.subplots(2, 3, figsize=(7.0, 4.9 if group_type == "quartile" else 5.2),
                              sharey="row")
     for j, (ds, title) in enumerate(DATASETS):
         codes = sorted(cal[cal.dataset == ds].group.unique())
@@ -94,7 +94,7 @@ def draw(group_type, fname):
                     y = g[col].to_numpy() * 100
                     err = [y - g[lo].to_numpy() * 100, g[hi].to_numpy() * 100 - y]
                 ax.errorbar(x, y, yerr=err, color=s["color"], ls=s["ls"], lw=1.3,
-                            marker=s["marker"], ms=4 if group_type == "quartile" else 3.5,
+                            marker=s["marker"], ms=4.5 if group_type == "quartile" else 4,
                             mfc="white" if s["hollow"] else s["color"], mec=s["color"],
                             mew=1.0, elinewidth=0.8, capsize=0, label=s["label"], zorder=3)
             ax.set_xticks(range(len(codes)))
@@ -103,17 +103,20 @@ def draw(group_type, fname):
             else:
                 # points sit at band centres; ticks mark the boundaries between bands
                 ax.set_xticks([i + 0.5 for i in range(len(codes) - 1)])
-                ax.set_xticklabels([fmt(e) for e in sd_edges(ds, codes, merges)], fontsize=6.8)
+                edges = sd_edges(ds, codes, merges)
+                # with many bands, label whole-SD boundaries only so labels do not collide
+                ax.set_xticklabels([fmt(e) if len(edges) <= 6 or float(e).is_integer() else ""
+                                    for e in edges], fontsize=8)
             ax.set_xlim(-0.5, len(codes) - 0.5)
             if row == 0:
                 ax.set_title(title)
     axes[0, 0].set_ylabel("AUC within group")
     axes[1, 0].set_ylabel("Calibration gap (pp)\n+ = over-predicts")
     xl = "Early-window ability quartile" if group_type == "quartile" else "Early-window ability (SD from mean)"
-    fig.supxlabel(xl, fontsize=8, y=0.01)
+    fig.supxlabel(xl, fontsize=9, y=0.01)
     h, l = axes[0, 0].get_legend_handles_labels()
     fig.legend(h, l, loc="upper center", ncol=6, frameon=False, bbox_to_anchor=(0.5, 1.01),
-               handlelength=2.6, columnspacing=1.4)
+               handlelength=2.6, columnspacing=1.2)
     fig.tight_layout(rect=(0, 0, 1, 0.95), h_pad=1.2)
     fig.savefig(OUT / f"{fname}.pdf", bbox_inches="tight")
     fig.savefig(OUT / f"{fname}.png", dpi=200, bbox_inches="tight")
