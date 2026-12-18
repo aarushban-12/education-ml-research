@@ -1,5 +1,5 @@
 """Writes results/paper/appendix_tables.tex: Jonckheere-Terpstra trend tests and
-reliability-corrected slopes.  Run from performance-experiment/:  python paper_scripts/make_appendix_tables.py
+reliability-corrected slopes.  Run from performance-experiment/:  python make_appendix_tables.py
 """
 from pathlib import Path
 import sys
@@ -24,7 +24,7 @@ def jt_cell(r):
     return f"\\textbf{{{s}}}" if p < 0.05 else s
 
 
-L = ["\\begin{table}", "\\centering",
+L = ["\\begin{table}[!h]", "\\centering",
      "\\caption{Jonckheere--Terpstra permutation tests for an ordered trend in per-student log-loss skill "
      "across ability quartiles (1,000 permutations, two-sided). Arrow: direction of the trend; "
      "\\textbf{bold}: $p < .05$. With 1,000 permutations the smallest attainable $p$ is about .001.}",
