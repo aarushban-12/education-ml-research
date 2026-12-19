@@ -18,6 +18,10 @@ mcas = pd.read_csv(A / "mcas_calibration_check.csv")
 
 
 def fmt(b, lo, hi, d=3):
+    # show 4 decimals when an interval endpoint would round to zero
+    m = min(abs(lo), abs(hi))
+    if m < 0.0005:
+        d = 4 if m >= 0.00005 else 5
     f = lambda v: f"{v:+.{d}f}".replace("-", "$-$")
     return f"{f(b)} [{f(lo)}, {f(hi)}]"
 
@@ -39,7 +43,7 @@ def header(caption, label, cols):
 L = []
 # A. Skill slopes (Table 3)
 L += header("Slopes of per-student log-loss skill on standardized early-window ability with 95\\% "
-            "student-bootstrap confidence intervals (values behind Table~\\ref{tab:primary}).",
+            "student-bootstrap confidence intervals (values behind Table~\\ref{tab:primary}). More decimals are shown where an interval endpoint is near zero.",
             "tab:ci_skill", ["A09", "A17", "Junyi"])
 for spec, lab in (("primary", "Ratio"), ("robust_outlier_winsorized_1pct", "Winsorized"),
                   ("robust_difference_not_ratio", "Difference")):
