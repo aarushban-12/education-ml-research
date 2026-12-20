@@ -42,11 +42,11 @@ def header(caption, label, cols):
 
 L = []
 # A. Skill slopes (Table 3)
-L += header("Slopes of per-student log-loss skill on standardized early-window ability with 95\\% "
-            "student-bootstrap confidence intervals (values behind Table~\\ref{tab:primary}). More decimals are shown where an interval endpoint is near zero.",
+L += header("Slopes of per-student skill (log-loss and Brier) on standardized early-window ability with 95\\% "
+            "student-bootstrap confidence intervals (values behind Table~\\ref{tab:primary}). More decimals are shown where an interval endpoint is near zero. Brier skill slopes are large in ASSISTments 2009 because the ratio is unstable when a student's baseline Brier score is near zero.",
             "tab:ci_skill", ["A09", "A17", "Junyi"])
 for spec, lab in (("primary", "Ratio"), ("robust_outlier_winsorized_1pct", "Winsorized"),
-                  ("robust_difference_not_ratio", "Difference")):
+                  ("robust_difference_not_ratio", "Difference"), ("secondary", "Brier skill")):
     for i, (m, ml) in enumerate(MODELS):
         L.append((lab if i == 0 else "") + f" & {ml} & " +
                  " & ".join(reg_cell(d, m, spec) for d in DS) + " \\\\")
