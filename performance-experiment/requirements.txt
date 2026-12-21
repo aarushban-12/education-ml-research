@@ -20,3 +20,4 @@ scikit-learn>=1.4
 scipy>=1.11
 matplotlib>=3.8
 pytest>=8
+numba>=0.60

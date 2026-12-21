@@ -47,4 +47,4 @@ performance-experiment/results/phase5_analysis/student_metrics_averaged_across_s
 performance-experiment/results/phase5_analysis/student_metrics_by_seed.csv
 performance-experiment/phase5_analysis/__pycache__
 performance-experiment/results/**/predictions/
-performance-experiment/results/phase5/backup_before_bkt_swap/*.parquet
+performance-experiment/results/phase5/bkt_single_start_superseded/*.parquet
